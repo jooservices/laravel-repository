@@ -428,7 +428,7 @@ class HasAllowedRequestQueryTest extends TestCase
 
         $result = $repo->fromRequest($request)->get()->first();
 
-        $this->assertSame(3, $result->posts_votes_sum);
+        $this->assertSame(3, (int) $result->posts_votes_sum);
     }
 
     #[Test]
