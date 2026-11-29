@@ -27,6 +27,7 @@ use JOOservices\LaravelRepository\Support\QueryOperator;
 use JOOservices\LaravelRepository\Support\RequestQueryBudget;
 use JOOservices\LaravelRepository\Support\RequestQueryInput;
 use JOOservices\LaravelRepository\Support\RequestQueryParser;
+use JOOservices\LaravelRepository\Support\RequestQueryValidator;
 use JOOservices\LaravelRepository\Support\RequestQueryValueNormalizer;
 use JOOservices\LaravelRepository\Support\SkippedRequestValue;
 use ReflectionException;
@@ -43,51 +44,6 @@ use RuntimeException;
  */
 trait HasRequestQuery
 {
-    /**
-     * @var list<string>
-     */
-    private const REQUEST_QUERY_CLAUSES = [
-        'where',
-        'orWhere',
-        'whereIn',
-        'whereNotIn',
-        'whereBetween',
-        'whereNull',
-        'whereNotNull',
-        'whereGroups',
-        'fields',
-        'filters',
-        'scope',
-        'has',
-        'whereHas',
-        'orWhereHas',
-        'whereDoesntHave',
-        'orWhereDoesntHave',
-        'with',
-        'order',
-    ];
-
-    /**
-     * @var list<string>
-     */
-    private const ARRAY_ONLY_REQUEST_QUERY_CLAUSES = [
-        'where',
-        'orWhere',
-        'whereIn',
-        'whereNotIn',
-        'whereBetween',
-        'whereNull',
-        'whereNotNull',
-        'whereGroups',
-        'filters',
-        'has',
-        'whereHas',
-        'orWhereHas',
-        'whereDoesntHave',
-        'orWhereDoesntHave',
-        'order',
-    ];
-
     /**
      * @throws InvalidRequestQueryException
      * @throws InvalidArgumentException
@@ -362,46 +318,8 @@ trait HasRequestQuery
      */
     private function assertSupportedRequestQuery(array $data): void
     {
-        if (! $this->requestQueryStrictMode()) {
-            return;
-        }
-
-        foreach ($data as $clause => $value) {
-            if (! is_string($clause)) {
-                continue;
-            }
-
-            if (! in_array($clause, self::REQUEST_QUERY_CLAUSES, true)) {
-                throw InvalidRequestQueryException::unsupportedClause($clause, self::REQUEST_QUERY_CLAUSES);
-            }
-
-            if (in_array($clause, self::ARRAY_ONLY_REQUEST_QUERY_CLAUSES, true) && ! is_array($value)) {
-                throw InvalidRequestQueryException::invalidClause($clause);
-            }
-
-            if ($clause === 'whereGroups' && is_array($value)) {
-                $this->assertSupportedWhereGroups($value);
-            }
-        }
-    }
-
-    /**
-     * @param  array<int|string, mixed>  $groups
-     *
-     * @throws InvalidRequestQueryException
-     */
-    private function assertSupportedWhereGroups(array $groups): void
-    {
-        foreach ($groups as $group) {
-            if (! is_array($group)
-                || ! in_array($group['boolean'] ?? 'and', ['and', 'or'], true)
-                || ! is_array($group['where'] ?? [])
-                || ! is_array($group['orWhere'] ?? [])
-                || array_diff(array_keys($group), ['boolean', 'where', 'orWhere']) !== []) {
-                throw new InvalidRequestQueryException(
-                    'Request whereGroups entries require boolean [and|or] and array where/orWhere clauses.',
-                );
-            }
+        if ($this->requestQueryStrictMode()) {
+            RequestQueryValidator::assertSupportedClauses($data);
         }
     }
 
@@ -412,32 +330,8 @@ trait HasRequestQuery
      */
     private function assertSupportedRequestOperators(array $clauses): void
     {
-        if (! $this->requestQueryStrictMode()) {
-            return;
-        }
-
-        foreach (['where', 'orWhere'] as $clause) {
-            foreach ($clauses[$clause] as $where) {
-                QueryOperator::assertSupported($where['operator']);
-            }
-        }
-
-        foreach ($clauses['whereGroups'] as $group) {
-            foreach (['where', 'orWhere'] as $clause) {
-                foreach ($group[$clause] as $where) {
-                    QueryOperator::assertSupported($where['operator']);
-                }
-            }
-        }
-
-        foreach (['whereHas', 'orWhereHas', 'whereDoesntHave', 'orWhereDoesntHave'] as $relationClause) {
-            foreach ($clauses[$relationClause] as $clause) {
-                foreach (['where', 'orWhere'] as $whereClause) {
-                    foreach ($clause[$whereClause] as $where) {
-                        QueryOperator::assertSupported($where['operator']);
-                    }
-                }
-            }
+        if ($this->requestQueryStrictMode()) {
+            RequestQueryValidator::assertSupportedOperators($clauses);
         }
     }
 
