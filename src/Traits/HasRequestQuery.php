@@ -380,17 +380,27 @@ trait HasRequestQuery
             }
 
             if ($clause === 'whereGroups' && is_array($value)) {
-                foreach ($value as $group) {
-                    if (! is_array($group)
-                        || ! in_array($group['boolean'] ?? 'and', ['and', 'or'], true)
-                        || ! is_array($group['where'] ?? [])
-                        || ! is_array($group['orWhere'] ?? [])
-                        || array_diff(array_keys($group), ['boolean', 'where', 'orWhere']) !== []) {
-                        throw new InvalidRequestQueryException(
-                            'Request whereGroups entries require boolean [and|or] and array where/orWhere clauses.',
-                        );
-                    }
-                }
+                $this->assertSupportedWhereGroups($value);
+            }
+        }
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $groups
+     *
+     * @throws InvalidRequestQueryException
+     */
+    private function assertSupportedWhereGroups(array $groups): void
+    {
+        foreach ($groups as $group) {
+            if (! is_array($group)
+                || ! in_array($group['boolean'] ?? 'and', ['and', 'or'], true)
+                || ! is_array($group['where'] ?? [])
+                || ! is_array($group['orWhere'] ?? [])
+                || array_diff(array_keys($group), ['boolean', 'where', 'orWhere']) !== []) {
+                throw new InvalidRequestQueryException(
+                    'Request whereGroups entries require boolean [and|or] and array where/orWhere clauses.',
+                );
             }
         }
     }
