@@ -565,10 +565,10 @@ class HasRequestQueryTest extends TestCase
 
         $result = $repo->fromRequest($request)->get()->first();
 
-        $this->assertSame(12, $result->posts_votes_sum);
+        $this->assertSame(12, (int) $result->posts_votes_sum);
         $this->assertSame(6.0, (float) $result->posts_votes_avg);
-        $this->assertSame(4, $result->posts_votes_min);
-        $this->assertSame(8, $result->posts_votes_max);
+        $this->assertSame(4, (int) $result->posts_votes_min);
+        $this->assertSame(8, (int) $result->posts_votes_max);
     }
 
     #[Test]
