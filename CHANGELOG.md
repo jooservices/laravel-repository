@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Semantic pattern operators use PostgreSQL `ILIKE` for consistent case-insensitive matching.
 - Composer development dependencies include PHPMD 3, with the previous lint threshold boundaries preserved.
+- Strict request-query grammar and operator validation now live in an internal support class; repository APIs are unchanged.
 
 ## [4.0.0] - 2026-09-06
 
