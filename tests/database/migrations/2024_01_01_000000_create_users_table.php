@@ -14,6 +14,7 @@ return new class extends Migration {
             $table->string('name');
             $table->string('email');
             $table->string('status')->default('active');
+            $table->json('tags')->nullable();
             $table->integer('score')->default(0);
             $table->timestamps();
         });

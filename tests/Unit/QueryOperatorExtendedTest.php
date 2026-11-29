@@ -9,7 +9,6 @@ use JOOservices\LaravelRepository\Support\QueryOperator;
 use JOOservices\LaravelRepository\Tests\Stubs\UserStub;
 use JOOservices\LaravelRepository\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
-use Throwable;
 
 class QueryOperatorExtendedTest extends TestCase
 {
@@ -42,7 +41,7 @@ class QueryOperatorExtendedTest extends TestCase
 
         $sql = strtolower($query->toSql());
         $this->assertTrue(
-            str_contains($sql, 'date(') || str_contains($sql, 'strftime('),
+            str_contains($sql, 'date(') || str_contains($sql, 'strftime(') || str_contains($sql, '::date'),
             'Expected date filtering SQL fragment, got: ' . $sql,
         );
         $this->assertGreaterThanOrEqual(1, $query->count());
@@ -51,13 +50,16 @@ class QueryOperatorExtendedTest extends TestCase
     #[Test]
     public function json_contains_builds_without_throwing(): void
     {
-        $query = UserStub::query();
-
-        try {
-            QueryOperator::apply($query, 'where', 'status', 'jsonContains', 'active');
-            $this->assertNotSame('', $query->toSql());
-        } catch (Throwable $exception) {
-            $this->markTestSkipped('jsonContains unsupported on this sqlite build: ' . $exception->getMessage());
+        if (getenv('TEST_DB_DRIVER') === false) {
+            $this->markTestSkipped('JSON containment execution is covered by the MySQL/PostgreSQL CI matrix.');
         }
+
+        UserStub::create($this->fakeUserAttributes(['tags' => ['active', 'paid']]));
+        UserStub::create($this->fakeUserAttributes(['tags' => ['pending']]));
+
+        $query = UserStub::query();
+        QueryOperator::apply($query, 'where', 'tags', 'jsonContains', 'active');
+
+        $this->assertCount(1, $query->get());
     }
 }

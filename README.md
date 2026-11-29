@@ -69,6 +69,7 @@ Or scaffold a repository with the `api` preset:
 
 ```bash
 php artisan make:repository UserRepository --model=User --preset=api
+php artisan make:repository PublicUserRepository --model=User --preset=api-strict
 ```
 
 ## Design notes

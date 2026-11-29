@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `api-strict` generator preset with deny-by-default request allowlists.
+- `whereNotIn` for root and relation filters and one-level `whereGroups` for explicit AND/OR clauses.
+- Opt-in request query clause-count and relation-depth limits.
+- MySQL and PostgreSQL integration test matrix, including executed JSON containment.
+
+### Changed
+
+- Semantic pattern operators use PostgreSQL `ILIKE` for consistent case-insensitive matching.
+- Composer development dependencies include PHPMD 3, with the previous lint threshold boundaries preserved.
+
 ## [4.0.0] - 2026-09-06
 
 ### Added

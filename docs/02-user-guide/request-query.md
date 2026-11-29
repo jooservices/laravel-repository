@@ -13,9 +13,11 @@ Repositories that implement `ProvidesRequestQueryMetadataInterface` and use `Has
 - `where`
 - `orWhere`
 - `whereIn`
+- `whereNotIn`
 - `whereBetween`
 - `whereNull`
 - `whereNotNull`
+- `whereGroups`
 - `fields`
 - `filters`
 - `scope`
@@ -27,14 +29,39 @@ Repositories that implement `ProvidesRequestQueryMetadataInterface` and use `Has
 - `with`
 - `order`
 
+`whereNotIn` accepts the same `column` and `values` shape as `whereIn`, including
+inside relation filters. Both use the repository's filter allowlist and value rules.
+
+To bound expensive public requests, set positive integer values for
+`request_query.max_clauses` and `request_query.max_relation_depth` in
+`config/laravel-repository.php`. The clause count includes nested relation
+predicates. Both options default to `null` for compatibility; a configured
+limit raises `InvalidRequestQueryException` when exceeded.
+
+`whereGroups` adds one level of explicit boolean grouping. Each entry has an
+optional `boolean` (`and` by default, or `or`) and `where` / `orWhere` arrays
+using the same clause shape as top-level `where`. For example:
+
+```php
+'filter' => [
+    'whereGroups' => [[
+        'where' => [['column' => 'status', 'value' => 'active']],
+        'orWhere' => [['column' => 'name', 'value' => 'Guest']],
+    ]],
+]
+```
+
+The nested predicates use the same filter allowlist and operator checks. Group
+entries count toward `max_clauses`. Strict mode rejects invalid group shapes.
+
 ## First-class operators
 
 The request-query layer supports semantic operators in `where`, `orWhere`, and nested relation clauses such as `whereHas` and `whereDoesntHave`:
 
 - `exact` maps to `=`
-- `partial` maps to `like` with `%value%`
-- `beginsWith` maps to `like` with `value%`
-- `endsWith` maps to `like` with `%value`
+- `partial` maps to a case-insensitive pattern match with `%value%`
+- `beginsWith` maps to a case-insensitive pattern match with `value%`
+- `endsWith` maps to a case-insensitive pattern match with `%value`
 - `eq` maps to `=`
 - `neq` maps to `!=`
 - `gt` maps to `>`
@@ -44,6 +71,8 @@ The request-query layer supports semantic operators in `where`, `orWhere`, and n
 - `like` maps to `like`
 
 These map to standard Eloquent query behavior so callers do not need to build `%value%` patterns manually.
+PostgreSQL uses `ILIKE` for the three semantic pattern operators; the raw
+`like` operator keeps the database's native `LIKE` behavior.
 
 Strict mode rejects unsupported request operators with `InvalidRequestQueryException`. Non-strict mode preserves compatibility with Laravel-supported raw operators.
 

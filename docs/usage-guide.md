@@ -187,9 +187,11 @@ Send filters and order via request input under the key `filter` or `query`.
 - **where**: array of `column`, `value`, optional `operator` (default `=`)
 - **orWhere**: same structure
 - **whereIn**: `column`, `values` (array)
+- **whereNotIn**: `column`, `values` (array)
 - **whereBetween**: `column`, `range` (array of two values)
 - **whereNull**: array of column names
 - **whereNotNull**: array of column names
+- **whereGroups**: grouped `where` / `orWhere` predicates with optional `boolean` (`and` or `or`)
 - **fields**: array of selected columns
 - **filters**: named request filters mapped by the repository
 - **scope**: array of scope names or scope definitions with parameters

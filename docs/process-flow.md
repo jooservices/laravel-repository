@@ -70,6 +70,7 @@ RequestQueryParser::parse($data)
         ├── where[]      → parseWhere  → column, operator, value
         ├── orWhere[]    → parseWhere
         ├── whereIn[]    → column, values
+        ├── whereNotIn[] → column, values
         ├── whereBetween[] → column, range
         ├── whereNull[]  → column names
         ├── whereNotNull[] → column names
