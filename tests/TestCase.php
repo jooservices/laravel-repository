@@ -18,12 +18,19 @@ abstract class TestCase extends Orchestra
 
     protected function getEnvironmentSetUp($app): void
     {
+        $driver = getenv('TEST_DB_DRIVER') ?: 'sqlite';
         $app['config']->set('database.default', 'testing');
-        $app['config']->set('database.connections.testing', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-        ]);
+        $app['config']->set('database.connections.testing', $driver === 'sqlite'
+            ? ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']
+            : [
+                'driver' => $driver,
+                'host' => getenv('TEST_DB_HOST') ?: '127.0.0.1',
+                'port' => getenv('TEST_DB_PORT') ?: ($driver === 'pgsql' ? '5432' : '3306'),
+                'database' => getenv('TEST_DB_DATABASE') ?: 'repository_test',
+                'username' => getenv('TEST_DB_USERNAME') ?: 'repository_test',
+                'password' => getenv('TEST_DB_PASSWORD') ?: '',
+                'prefix' => '',
+            ]);
     }
 
     protected function defineDatabaseMigrations(): void

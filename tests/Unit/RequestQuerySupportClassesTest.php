@@ -120,6 +120,7 @@ class RequestQuerySupportClassesTest extends TestCase
                 'where' => [['column' => 'status', 'value' => 'published']],
                 'orWhere' => [['name', 'partial', 'post']],
                 'whereIn' => [['column' => 'status', 'value' => ['published', 'draft']]],
+                'whereNotIn' => [['column' => 'status', 'value' => ['archived']]],
                 'whereBetween' => [['column' => 'id', 'value' => [1, 3]]],
                 'whereNull' => [['column' => 'deleted_at']],
                 'whereNotNull' => ['created_at'],
@@ -135,6 +136,7 @@ class RequestQuerySupportClassesTest extends TestCase
         $this->assertSame('published', $result[0]['where'][0]['value']);
         $this->assertSame('partial', $result[0]['orWhere'][0]['operator']);
         $this->assertSame(['published', 'draft'], $result[0]['whereIn'][0]['values']);
+        $this->assertSame(['archived'], $result[0]['whereNotIn'][0]['values']);
         $this->assertSame([1, 3], $result[0]['whereBetween'][0]['range']);
         $this->assertSame(['deleted_at'], $result[0]['whereNull']);
         $this->assertSame(['created_at'], $result[0]['whereNotNull']);

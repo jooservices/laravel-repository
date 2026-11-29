@@ -53,6 +53,7 @@ final class RequestQueryRelationParser
                 'where' => RequestQueryParser::parseWhere(self::arrayClause($item, 'where')),
                 'orWhere' => RequestQueryParser::parseWhere(self::arrayClause($item, 'orWhere')),
                 'whereIn' => RequestQueryParser::parseWhereIn(self::arrayClause($item, 'whereIn')),
+                'whereNotIn' => RequestQueryParser::parseWhereIn(self::arrayClause($item, 'whereNotIn')),
                 'whereBetween' => RequestQueryParser::parseWhereBetween(self::arrayClause($item, 'whereBetween')),
                 'whereNull' => RequestQueryParser::parseWhereNull(self::arrayClause($item, 'whereNull')),
                 'whereNotNull' => RequestQueryParser::parseWhereNotNull(self::arrayClause($item, 'whereNotNull')),

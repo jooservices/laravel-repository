@@ -47,6 +47,25 @@ class MakeRepositoryCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_generates_strict_api_preset_with_deny_by_default_allowlists(): void
+    {
+        $path = $this->repositoryPath('TempStrictApiUserRepository');
+
+        $this->artisan('make:repository', [
+            'name' => 'TempStrictApiUserRepository',
+            '--model' => 'User',
+            '--preset' => 'api-strict',
+            '--force' => true,
+        ])->assertSuccessful();
+
+        $contents = (string) file_get_contents($path);
+        $this->assertStringContainsString('extends ApiRepository', $contents);
+        $this->assertStringContainsString('protected ?bool $requestQueryStrict = true;', $contents);
+        $this->assertStringContainsString('protected ?array $allowedFilters = [];', $contents);
+        $this->assertStringContainsString('protected ?array $relationFilters = [];', $contents);
+    }
+
+    #[Test]
     public function it_generates_read_preset_repository(): void
     {
         $name = 'TempReadUserRepository';

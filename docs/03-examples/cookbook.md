@@ -6,6 +6,7 @@ Short recipes for the most common API repository setups.
 
 ```bash
 php artisan make:repository UserRepository --model=User --preset=api
+php artisan make:repository PublicUserRepository --model=User --preset=api-strict
 php artisan make:repository ReportRepository --model=Report --preset=read
 php artisan make:repository CustomRepository --model=Item --preset=empty
 ```
@@ -15,11 +16,15 @@ Presets:
 | Preset | Base | Contract | Traits |
 | --- | --- | --- | --- |
 | `api` (default) | `ApiRepository` | `RepositoryInterface` | CRUD, filter, order, read, request-query, allowlists, profiles, debug |
+| `api-strict` | `ApiRepository` | `RepositoryInterface` | Same capabilities, with strict request validation and empty allowlists |
 | `read` | `ReadRepository` | `ReadRepositoryInterface` (no CRUD) | filter, order, read, request-query, allowlists, profiles, debug |
 | `empty` | `EloquentRepository` | (compose yourself) | CRUD + filter + order only |
 
 `ReadRepository` intentionally implements `ReadRepositoryInterface`, not
 `RepositoryInterface`, so read-only presets stay free of create/update/delete.
+
+Fill in the generated `api-strict` allowlists before exposing its endpoint. The
+existing `api` preset retains its compatibility defaults.
 
 ## 2. Strict API list endpoint
 

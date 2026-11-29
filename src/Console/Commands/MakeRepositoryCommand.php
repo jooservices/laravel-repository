@@ -55,10 +55,11 @@ final class MakeRepositoryCommand extends GeneratorCommand
 
         $filename = match ($preset) {
             'api' => 'repository.api.stub',
+            'api-strict' => 'repository.api-strict.stub',
             'read' => 'repository.read.stub',
             'empty' => 'repository.stub',
             default => throw new InvalidArgumentException(sprintf(
-                'Unknown repository preset [%s]. Supported: api, read, empty.',
+                'Unknown repository preset [%s]. Supported: api, api-strict, read, empty.',
                 $preset,
             )),
         };
@@ -85,7 +86,7 @@ final class MakeRepositoryCommand extends GeneratorCommand
     {
         return [
             ['model', 'm', InputOption::VALUE_OPTIONAL, 'The model class the repository manages'],
-            ['preset', 'p', InputOption::VALUE_OPTIONAL, 'Repository preset: api, read, or empty', 'api'],
+            ['preset', 'p', InputOption::VALUE_OPTIONAL, 'Repository preset: api, api-strict, read, or empty', 'api'],
             ['force', 'f', InputOption::VALUE_NONE, 'Create the class even if the repository already exists'],
         ];
     }
