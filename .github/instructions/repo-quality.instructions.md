@@ -11,7 +11,7 @@ Use `AGENTS.md` as the always-on policy.
 
 - Prefer minimal changes that fit existing modules under `src/`.
 - Keep docs and tests aligned with code changes.
-- Use the canonical command map from `composer.json`: `lint`, `lint:all`, `lint:fix`, `test`, `test:coverage`, `ci`.
+- Use the canonical command map from `composer.json`: `lint`, `lint:fix`, `test`, `test:coverage`, `coverage:check`, `check`, `ci`.
 - Keep repository descriptions truthful to implemented behavior.
 
 ## Architecture guardrails

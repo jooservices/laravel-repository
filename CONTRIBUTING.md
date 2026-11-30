@@ -32,7 +32,7 @@ Use only the Composer scripts defined by the repository:
 
 ```bash
 composer lint
-composer lint:all
+composer lint
 composer lint:fix
 composer lint:pint
 composer lint:pint:fix

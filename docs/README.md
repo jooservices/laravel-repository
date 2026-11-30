@@ -14,7 +14,7 @@ The package provides:
 - reusable `Filter` and `Order` value objects
 - `RequestQueryParser` for the implemented request clause families
 
-Current release line: **v4.0.0** — see [UPGRADE-4.0.md](../UPGRADE-4.0.md) and
+Current release line: **v4.1.0** — see [UPGRADE-4.1.md](../UPGRADE-4.1.md), [UPGRADE-4.0.md](../UPGRADE-4.0.md), and
 [CHANGELOG.md](../CHANGELOG.md).
 
 ## Recommended reading order

@@ -7,7 +7,8 @@ Thank you for using `jooservices/laravel-repository`. Use these channels to get 
 - [README](README.md) — requirements, installation, quick start, package boundaries, and development commands
 - [Documentation hub](docs/README.md) — architecture, user guides, examples, and development references
 - [Changelog](CHANGELOG.md) — changes by release
-- [Upgrade guide](UPGRADE-4.0.md) — changes and migration steps for the v4.0.0 line
+- [v4.1 upgrade guide](UPGRADE-4.1.md) — new opt-in query features and PostgreSQL search behavior
+- [v4.0 upgrade guide](UPGRADE-4.0.md) — migration steps from the 1.x line
 - [Contributing](CONTRIBUTING.md) — project setup and contribution workflow
 
 ## Questions and bugs

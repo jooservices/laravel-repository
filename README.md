@@ -11,14 +11,14 @@
 
 `jooservices/laravel-repository` is a PHP `^8.5` Laravel package for composing Eloquent repositories from opt-in traits, with CRUD, filtering, ordering, and request-driven query capabilities.
 
-> **Upgrade note:** The current release line is **v4.0.0**. Review [UPGRADE-4.0.md](UPGRADE-4.0.md) before upgrading from `1.x`; the major release includes API and behavior changes.
+> **Current release:** **v4.1.0**. Review [UPGRADE-4.1.md](UPGRADE-4.1.md) when updating from v4.0.0, or [UPGRADE-4.0.md](UPGRADE-4.0.md) when upgrading from `1.x`.
 
 ## Features
 
 - Compose repository capabilities with traits and segregated contracts.
 - Use the `ApiRepository` and `ReadRepository` presets or generate a repository with Artisan.
 - Add CRUD, filters, ordering, criteria, soft deletes, locking, cache wrappers, and cursor pagination as needed.
-- Build request-driven queries with allowlists, strict mode, named filters, field selection, scopes, relation filters, aggregate includes, and query profiles.
+- Build request-driven queries with allowlists, strict mode, named filters, field selection, scopes, relation filters, aggregate includes, boolean groups, and query profiles.
 - Reuse `Filter` and `Order` value objects.
 
 ## Requirements
@@ -30,7 +30,7 @@
 ## Installation
 
 ```bash
-composer require jooservices/laravel-repository:^4.0
+composer require jooservices/laravel-repository:^4.1
 ```
 
 Laravel package discovery registers the service provider. To publish the optional config or repository stubs:
@@ -65,7 +65,7 @@ $users = $repository
     ->paginate(15);
 ```
 
-Or scaffold a repository with the `api` preset:
+Scaffold a repository with the `api` preset. For a public endpoint, `api-strict` starts with empty allowlists that you fill in for the fields and relations the endpoint exposes:
 
 ```bash
 php artisan make:repository UserRepository --model=User --preset=api
@@ -88,6 +88,7 @@ php artisan make:repository PublicUserRepository --model=User --preset=api-stric
 - [Request-query support](docs/02-user-guide/request-query.md)
 - [Examples](docs/03-examples/README.md) and [cookbook](docs/03-examples/cookbook.md)
 - [Upgrade guide](UPGRADE-4.0.md)
+- [v4.1 upgrade guide](UPGRADE-4.1.md)
 - [Changelog](CHANGELOG.md)
 - [Workflow reference](WORKFLOWS.md)
 

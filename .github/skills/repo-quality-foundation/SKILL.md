@@ -8,7 +8,7 @@ description: "Use when starting any non-trivial task in jooservices/laravel-repo
 ## Baseline
 
 - Read `AGENTS.md` before other repository-specific work.
-- Use `composer lint`, `composer lint:all`, `composer lint:fix`, `composer test`, `composer test:coverage`, and `composer ci` as the authoritative command map.
+- Use `composer lint`, `composer lint:fix`, `composer test`, `composer test:coverage`, `composer coverage:check`, `composer check`, and `composer ci` as the authoritative command map.
 - Treat docs and tests as part of the implementation.
 
 ## Package truth
