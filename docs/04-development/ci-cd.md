@@ -18,6 +18,7 @@ The repository workflow set is designed to include:
 - `composer audit`
 - a lint matrix over Pint, PHPCS, PHPStan, PHPMD, and PHP-CS-Fixer dry-run
 - tests with coverage artifact generation
+- full test suites on MySQL and PostgreSQL, alongside the Laravel 12/13 matrix
 - a minimum statement coverage threshold check
 - pull-request dependency review when available
 
@@ -36,7 +37,7 @@ Packagist is not updated by this workflow. Refresh Packagist manually when you w
 Statement coverage is enforced by `scripts/check-coverage.php` (default threshold `90`, overridable with `COVERAGE_THRESHOLD`):
 
 - `composer test:coverage` generates `build/coverage/clover.xml`
-- `composer test:coverage:check` asserts the threshold
+- `composer coverage:check` asserts the threshold
 - `composer ci` runs both after the full lint suite
 - CI and release workflows both rely on this shared script
 

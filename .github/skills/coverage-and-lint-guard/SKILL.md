@@ -8,7 +8,7 @@ description: "Use when changing source, tests, tooling, or CI. Enforces the repo
 ## Required commands
 
 - `composer lint`
-- `composer lint:all`
+- `composer check`
 - `composer test`
 - `composer test:coverage`
 - `composer ci`

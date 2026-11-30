@@ -153,18 +153,19 @@ Moving every new feature into one always-on base class.
 
 - Add new contracts and traits as separate behavior slices.
 
-## Delivery plan
+## Delivery status and next candidates
 
-### Phase 1: Request-query safety and grouping
+### Delivered in 4.1.0: Request-query safety and grouping
 
 Ignored, default, and nullable value rules are already implemented in
 `RequestQueryValueRuleApplier`; keep their examples current.
 
-- Offer a strict API generator preset with explicit allowlists.
-- Bound request clause count and relation depth when configured.
-- Provide one-level boolean groups with allowlist and clause-budget handling.
+- The strict API generator preset starts with explicit empty allowlists.
+- Configured request clause-count and relation-depth limits bound query work.
+- One-level boolean groups use filter allowlists and the clause budget.
+- The full test suite runs on SQLite, MySQL, and PostgreSQL in CI.
 
-### Phase 2: Optional ecosystem extras
+### Next: Optional ecosystem extras
 
 Goal: add non-core convenience features only if real usage justifies them.
 
@@ -173,9 +174,10 @@ Goal: add non-core convenience features only if real usage justifies them.
 
 ## Suggested implementation order
 
-Before release, test boolean grouping against repository criteria and strict
-allowlists on supported databases. Recursive groups remain a separate design
-decision because their nesting and cost limits need a clear public contract.
+Boolean grouping has regression coverage for repository criteria and strict
+allowlists, plus the multi-database CI matrix. Recursive groups remain a
+separate design decision because their nesting and cost limits need a clear
+public contract.
 
 That gives the best balance of:
 
