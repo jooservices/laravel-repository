@@ -14,7 +14,6 @@ Install `gitleaks` separately and ensure it is available on `PATH` before using 
 
 ```bash
 composer lint
-composer lint:all
 composer lint:fix
 composer lint:phpstan
 composer test

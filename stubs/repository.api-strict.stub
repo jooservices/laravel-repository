@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use {{ namespacedModel }};
+use JOOservices\LaravelRepository\Repositories\Presets\ApiRepository;
+
+final class {{ class }} extends ApiRepository
+{
+    // Add only the public query fields, relations, and scopes this API exposes.
+    protected ?array $allowedFilters = [];
+
+    protected ?array $allowedSorts = [];
+
+    protected ?array $allowedIncludes = [];
+
+    protected ?array $allowedFields = [];
+
+    protected ?array $allowedScopes = [];
+
+    protected ?array $relationFilters = [];
+
+    protected ?bool $requestQueryStrict = true;
+
+    public function __construct({{ model }} $model)
+    {
+        parent::__construct($model);
+    }
+}

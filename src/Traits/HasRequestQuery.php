@@ -24,8 +24,10 @@ use JOOservices\LaravelRepository\Contracts\RequestFilterInterface;
 use JOOservices\LaravelRepository\Exceptions\InvalidRequestQueryException;
 use JOOservices\LaravelRepository\Exceptions\RepositoryException;
 use JOOservices\LaravelRepository\Support\QueryOperator;
+use JOOservices\LaravelRepository\Support\RequestQueryBudget;
 use JOOservices\LaravelRepository\Support\RequestQueryInput;
 use JOOservices\LaravelRepository\Support\RequestQueryParser;
+use JOOservices\LaravelRepository\Support\RequestQueryValidator;
 use JOOservices\LaravelRepository\Support\RequestQueryValueNormalizer;
 use JOOservices\LaravelRepository\Support\SkippedRequestValue;
 use ReflectionException;
@@ -38,50 +40,10 @@ use RuntimeException;
 
 /**
  * @phpstan-import-type QueryClauses from RequestQueryParser
+ * @phpstan-import-type WhereGroup from RequestQueryParser
  */
 trait HasRequestQuery
 {
-    /**
-     * @var list<string>
-     */
-    private const REQUEST_QUERY_CLAUSES = [
-        'where',
-        'orWhere',
-        'whereIn',
-        'whereBetween',
-        'whereNull',
-        'whereNotNull',
-        'fields',
-        'filters',
-        'scope',
-        'has',
-        'whereHas',
-        'orWhereHas',
-        'whereDoesntHave',
-        'orWhereDoesntHave',
-        'with',
-        'order',
-    ];
-
-    /**
-     * @var list<string>
-     */
-    private const ARRAY_ONLY_REQUEST_QUERY_CLAUSES = [
-        'where',
-        'orWhere',
-        'whereIn',
-        'whereBetween',
-        'whereNull',
-        'whereNotNull',
-        'filters',
-        'has',
-        'whereHas',
-        'orWhereHas',
-        'whereDoesntHave',
-        'orWhereDoesntHave',
-        'order',
-    ];
-
     /**
      * @throws InvalidRequestQueryException
      * @throws InvalidArgumentException
@@ -97,6 +59,7 @@ trait HasRequestQuery
             $this->assertSupportedRequestQuery($data);
 
             $clauses = RequestQueryParser::parse($data);
+            RequestQueryBudget::assertWithinLimits($clauses);
             $this->assertSupportedRequestOperators($clauses);
 
             $query = $this->getQuery();
@@ -188,9 +151,11 @@ trait HasRequestQuery
         return $clauses['where'] !== []
             || $clauses['orWhere'] !== []
             || $clauses['whereIn'] !== []
+            || $clauses['whereNotIn'] !== []
             || $clauses['whereBetween'] !== []
             || $clauses['whereNull'] !== []
             || $clauses['whereNotNull'] !== []
+            || $clauses['whereGroups'] !== []
             || $clauses['has'] !== []
             || $clauses['whereHas'] !== []
             || $clauses['orWhereHas'] !== []
@@ -224,9 +189,11 @@ trait HasRequestQuery
             $this->applyWhereClauses($group, $clauses['where'], null, $filterValueResolver);
             $this->applyOrWhereClauses($group, $clauses['orWhere'], null, $filterValueResolver);
             $this->applyWhereInClauses($group, $clauses['whereIn'], null, $filterValueResolver);
+            $this->applyWhereNotInClauses($group, $clauses['whereNotIn'], null, $filterValueResolver);
             $this->applyWhereBetweenClauses($group, $clauses['whereBetween'], null, $filterValueResolver);
             $this->applyWhereNullClauses($group, $clauses['whereNull']);
             $this->applyWhereNotNullClauses($group, $clauses['whereNotNull']);
+            $this->applyWhereGroupClauses($group, $clauses['whereGroups'], $filterValueResolver);
             $this->applyHasClauses($group, $clauses['has']);
             $this->applyWhereHasClauses($group, $clauses['whereHas']);
             $this->applyOrWhereHasClauses($group, $clauses['orWhereHas']);
@@ -351,22 +318,8 @@ trait HasRequestQuery
      */
     private function assertSupportedRequestQuery(array $data): void
     {
-        if (! $this->requestQueryStrictMode()) {
-            return;
-        }
-
-        foreach ($data as $clause => $value) {
-            if (! is_string($clause)) {
-                continue;
-            }
-
-            if (! in_array($clause, self::REQUEST_QUERY_CLAUSES, true)) {
-                throw InvalidRequestQueryException::unsupportedClause($clause, self::REQUEST_QUERY_CLAUSES);
-            }
-
-            if (in_array($clause, self::ARRAY_ONLY_REQUEST_QUERY_CLAUSES, true) && ! is_array($value)) {
-                throw InvalidRequestQueryException::invalidClause($clause);
-            }
+        if ($this->requestQueryStrictMode()) {
+            RequestQueryValidator::assertSupportedClauses($data);
         }
     }
 
@@ -377,24 +330,8 @@ trait HasRequestQuery
      */
     private function assertSupportedRequestOperators(array $clauses): void
     {
-        if (! $this->requestQueryStrictMode()) {
-            return;
-        }
-
-        foreach (['where', 'orWhere'] as $clause) {
-            foreach ($clauses[$clause] as $where) {
-                QueryOperator::assertSupported($where['operator']);
-            }
-        }
-
-        foreach (['whereHas', 'orWhereHas', 'whereDoesntHave', 'orWhereDoesntHave'] as $relationClause) {
-            foreach ($clauses[$relationClause] as $clause) {
-                foreach (['where', 'orWhere'] as $whereClause) {
-                    foreach ($clause[$whereClause] as $where) {
-                        QueryOperator::assertSupported($where['operator']);
-                    }
-                }
-            }
+        if ($this->requestQueryStrictMode()) {
+            RequestQueryValidator::assertSupportedOperators($clauses);
         }
     }
 
@@ -832,6 +769,59 @@ trait HasRequestQuery
 
     /**
      * @param  Builder<*>  $query
+     * @param  list<array{column: string, values: list<mixed>}>  $clauses
+     * @param  (callable(string): bool)|null  $guard
+     * @param  (callable(string, mixed): mixed)|null  $valueResolver
+     *
+     * @throws InvalidRequestQueryException
+     */
+    private function applyWhereNotInClauses(
+        Builder $query,
+        array $clauses,
+        ?callable $guard = null,
+        ?callable $valueResolver = null,
+    ): void {
+        foreach ($clauses as $whereNotIn) {
+            $column = $this->resolveRequestedFilterColumn($whereNotIn['column'], $guard);
+            if ($column === null) {
+                continue;
+            }
+
+            $values = $valueResolver !== null
+                ? $valueResolver($whereNotIn['column'], $whereNotIn['values'])
+                : $whereNotIn['values'];
+
+            if ($values instanceof SkippedRequestValue) {
+                continue;
+            }
+
+            $query->getQuery()->whereNotIn($column, is_array($values) ? $values : [$values]);
+        }
+    }
+
+    /**
+     * @param  Builder<*>  $query
+     * @param  list<WhereGroup>  $groups
+     * @param  callable(string, mixed): mixed  $valueResolver
+     */
+    private function applyWhereGroupClauses(Builder $query, array $groups, callable $valueResolver): void
+    {
+        foreach ($groups as $group) {
+            $callback = function (Builder $nested) use ($group, $valueResolver): void {
+                $this->applyWhereClauses($nested, $group['where'], null, $valueResolver);
+                $this->applyOrWhereClauses($nested, $group['orWhere'], null, $valueResolver);
+            };
+
+            if ($group['boolean'] === 'or') {
+                $query->orWhere($callback);
+            } else {
+                $query->where($callback);
+            }
+        }
+    }
+
+    /**
+     * @param  Builder<*>  $query
      * @param  list<array{column: string, range: list<mixed>}>  $clauses
      * @param  (callable(string): bool)|null  $guard
      * @param  (callable(string, mixed): mixed)|null  $valueResolver
@@ -1015,6 +1005,7 @@ trait HasRequestQuery
      *     where: list<array{column: string, operator: string, value: mixed}>,
      *     orWhere: list<array{column: string, operator: string, value: mixed}>,
      *     whereIn: list<array{column: string, values: list<mixed>}>,
+     *     whereNotIn: list<array{column: string, values: list<mixed>}>,
      *     whereBetween: list<array{column: string, range: list<mixed>}>,
      *     whereNull: list<string>,
      *     whereNotNull: list<string>
@@ -1035,6 +1026,7 @@ trait HasRequestQuery
      *     where: list<array{column: string, operator: string, value: mixed}>,
      *     orWhere: list<array{column: string, operator: string, value: mixed}>,
      *     whereIn: list<array{column: string, values: list<mixed>}>,
+     *     whereNotIn: list<array{column: string, values: list<mixed>}>,
      *     whereBetween: list<array{column: string, range: list<mixed>}>,
      *     whereNull: list<string>,
      *     whereNotNull: list<string>
@@ -1055,6 +1047,7 @@ trait HasRequestQuery
      *     where: list<array{column: string, operator: string, value: mixed}>,
      *     orWhere: list<array{column: string, operator: string, value: mixed}>,
      *     whereIn: list<array{column: string, values: list<mixed>}>,
+     *     whereNotIn: list<array{column: string, values: list<mixed>}>,
      *     whereBetween: list<array{column: string, range: list<mixed>}>,
      *     whereNull: list<string>,
      *     whereNotNull: list<string>
@@ -1075,6 +1068,7 @@ trait HasRequestQuery
      *     where: list<array{column: string, operator: string, value: mixed}>,
      *     orWhere: list<array{column: string, operator: string, value: mixed}>,
      *     whereIn: list<array{column: string, values: list<mixed>}>,
+     *     whereNotIn: list<array{column: string, values: list<mixed>}>,
      *     whereBetween: list<array{column: string, range: list<mixed>}>,
      *     whereNull: list<string>,
      *     whereNotNull: list<string>
@@ -1095,6 +1089,7 @@ trait HasRequestQuery
      *     where: list<array{column: string, operator: string, value: mixed}>,
      *     orWhere: list<array{column: string, operator: string, value: mixed}>,
      *     whereIn: list<array{column: string, values: list<mixed>}>,
+     *     whereNotIn: list<array{column: string, values: list<mixed>}>,
      *     whereBetween: list<array{column: string, range: list<mixed>}>,
      *     whereNull: list<string>,
      *     whereNotNull: list<string>
@@ -1132,6 +1127,7 @@ trait HasRequestQuery
                 $this->applyWhereClauses($relationQuery, $clause['where'], $guard, $valueResolver);
                 $this->applyOrWhereClauses($relationQuery, $clause['orWhere'], $guard, $valueResolver);
                 $this->applyWhereInClauses($relationQuery, $clause['whereIn'], $guard, $valueResolver);
+                $this->applyWhereNotInClauses($relationQuery, $clause['whereNotIn'], $guard, $valueResolver);
                 $this->applyWhereBetweenClauses($relationQuery, $clause['whereBetween'], $guard, $valueResolver);
                 $this->applyWhereNullClauses($relationQuery, $clause['whereNull'], $guard);
                 $this->applyWhereNotNullClauses($relationQuery, $clause['whereNotNull'], $guard);

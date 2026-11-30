@@ -13,7 +13,9 @@ class UserStub extends Model
 {
     protected $table = 'users';
 
-    protected $fillable = ['name', 'email', 'status', 'score'];
+    protected $fillable = ['name', 'email', 'status', 'score', 'tags'];
+
+    protected $casts = ['tags' => 'array'];
 
     public $timestamps = true;
 

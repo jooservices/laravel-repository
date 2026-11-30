@@ -55,9 +55,27 @@ final class QueryOperator
 
         match ($normalized) {
             'exact' => self::callWhere($query, $method, $column, '=', $value),
-            'partial' => self::callWhere($query, $method, $column, 'like', self::wrapValue($value, '%', '%')),
-            'beginswith' => self::callWhere($query, $method, $column, 'like', self::wrapValue($value, '', '%')),
-            'endswith' => self::callWhere($query, $method, $column, 'like', self::wrapValue($value, '%', '')),
+            'partial' => self::callWhere(
+                $query,
+                $method,
+                $column,
+                self::semanticLikeOperator($query),
+                self::wrapValue($value, '%', '%'),
+            ),
+            'beginswith' => self::callWhere(
+                $query,
+                $method,
+                $column,
+                self::semanticLikeOperator($query),
+                self::wrapValue($value, '', '%'),
+            ),
+            'endswith' => self::callWhere(
+                $query,
+                $method,
+                $column,
+                self::semanticLikeOperator($query),
+                self::wrapValue($value, '%', ''),
+            ),
             'before' => self::callWhere($query, $method, $column, '<', $value),
             'after' => self::callWhere($query, $method, $column, '>', $value),
             'date' => self::callWhereDate($query, $method, $column, $value),
@@ -144,6 +162,14 @@ final class QueryOperator
                 $method,
             )),
         };
+    }
+
+    /**
+     * @param  Builder<*>  $query
+     */
+    private static function semanticLikeOperator(Builder $query): string
+    {
+        return $query->getModel()->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
     }
 
     /**

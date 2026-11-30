@@ -77,7 +77,7 @@ Run:
 
 ```bash
 composer lint:fix
-composer lint:all
+composer lint
 composer test
 composer check
 ```

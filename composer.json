@@ -28,7 +28,7 @@
         "source": "https://github.com/jooservices/laravel-repository"
     },
     "require": {
-        "php": ">=8.5",
+        "php": "^8.5",
         "illuminate/console": "^12.0|^13.0",
         "illuminate/contracts": "^12.0|^13.0",
         "illuminate/database": "^12.0|^13.0",
@@ -45,7 +45,7 @@
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.18",
         "orchestra/testbench": "^10.0|^11.0",
-        "phpmd/phpmd": "^2.15",
+        "phpmd/phpmd": "^3.0",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
@@ -72,14 +72,14 @@
     "scripts": {
         "test": "phpunit --no-coverage",
         "test:coverage": "phpunit --coverage-html build/coverage/html --coverage-clover build/coverage/clover.xml",
-        "test:coverage:check": "php scripts/check-coverage.php",
+        "coverage:check": "php scripts/check-coverage.php",
         "lint:pint": "pint --test",
         "lint:pint:fix": "pint",
         "lint:cs": "php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff --sequential",
         "lint:cs:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php --sequential",
         "lint:phpcs": "phpcs --standard=phpcs.xml.dist",
         "lint:phpstan": "XDEBUG_MODE=off phpstan analyse --configuration=phpstan.neon.dist --memory-limit=512M",
-        "lint:phpmd": "php -d error_reporting=6143 vendor/bin/phpmd src text phpmd.xml.dist",
+        "lint:phpmd": "php -d error_reporting=6143 vendor/bin/phpmd analyze src --format text --ruleset phpmd.xml.dist",
         "lint": [
             "@lint:pint",
             "@lint:phpcs",
@@ -98,7 +98,7 @@
         "ci": [
             "@lint",
             "@test:coverage",
-            "@test:coverage:check"
+            "@coverage:check"
         ],
         "post-install-cmd": "captainhook install --force --skip-existing",
         "post-update-cmd": "captainhook install --force --skip-existing"

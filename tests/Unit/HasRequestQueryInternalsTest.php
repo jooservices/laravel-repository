@@ -547,7 +547,8 @@ class HasRequestQueryInternalsTest extends TestCase
             $this->fail('Expected unsupported clause exception.');
         } catch (Throwable $exception) {
             $message = 'Request query clause [aggregate] is not supported. '
-                . 'Supported clauses: where, orWhere, whereIn, whereBetween, whereNull, whereNotNull, '
+                . 'Supported clauses: where, orWhere, whereIn, whereNotIn, whereBetween, '
+                . 'whereNull, whereNotNull, whereGroups, '
                 . 'fields, filters, scope, has, whereHas, orWhereHas, whereDoesntHave, '
                 . 'orWhereDoesntHave, with, order.';
 

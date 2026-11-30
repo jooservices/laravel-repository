@@ -19,7 +19,7 @@ This legacy page remains as a compatibility entry point. For the current docs tr
 ### Install via Composer
 
 ```bash
-composer require jooservices/laravel-repository:^4.0
+composer require jooservices/laravel-repository:^4.1
 ```
 
 The package registers its service provider automatically (Laravel package discovery).
@@ -187,9 +187,11 @@ Send filters and order via request input under the key `filter` or `query`.
 - **where**: array of `column`, `value`, optional `operator` (default `=`)
 - **orWhere**: same structure
 - **whereIn**: `column`, `values` (array)
+- **whereNotIn**: `column`, `values` (array)
 - **whereBetween**: `column`, `range` (array of two values)
 - **whereNull**: array of column names
 - **whereNotNull**: array of column names
+- **whereGroups**: grouped `where` / `orWhere` predicates with optional `boolean` (`and` or `or`)
 - **fields**: array of selected columns
 - **filters**: named request filters mapped by the repository
 - **scope**: array of scope names or scope definitions with parameters
@@ -254,11 +256,11 @@ Or individually:
 
 ```bash
 composer lint           # Pint + PHPCS + PHPStan
-composer lint:all       # Pint + PHPCS + PHPStan + PHPMD + PHP-CS-Fixer dry-run
+composer lint           # Pint + PHPCS + PHPStan + PHPMD + PHP-CS-Fixer dry-run
 composer lint:fix       # Pint + PHP-CS-Fixer
 composer test           # PHPUnit
 composer test:coverage  # PHPUnit with coverage artifacts
-composer ci             # lint:all + test:coverage
+composer ci             # lint + test:coverage + coverage:check
 ```
 
 ---

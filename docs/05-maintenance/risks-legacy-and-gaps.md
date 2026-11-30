@@ -22,5 +22,5 @@ Consumers must import `JOOservices\LaravelRepository\…` when upgrading to
 - Raising lint rigor may expose existing issues that were previously tolerated.
 - A hard 90% coverage gate may require staged adoption if the current baseline is lower.
 - Hook and workflow additions introduce more contributor tooling and should stay documented.
-- PHPStan remains at level `6`. Raising it further (for example to level `7` with full repository generics) must be an explicit typing pass, not a drive-by config change.
+- PHPStan runs at level `max` with Larastan and strict rules. Preserve this gate when changing repository generics or query internals.
 - Sparse `fields` + root `with` projections preserve BelongsTo/MorphTo owner keys; nested include edge cases should still be regression-tested when relation metadata is customized.

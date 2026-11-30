@@ -8,5 +8,7 @@ return [
     'request_key' => 'filter',
     'request_query' => [
         'strict' => false,
+        'max_clauses' => null,
+        'max_relation_depth' => null,
     ],
 ];

@@ -8,7 +8,7 @@ description: "Use when editing tag-driven release automation, changelog flow, or
 ## Release baseline
 
 - Releases are tag-driven through `vX.Y.Z`.
-- The release workflow validates with `composer validate`, `composer audit`, `composer lint:all`, and `composer ci` before creating the GitHub Release.
+- The release workflow validates with `composer validate --strict`, `composer audit`, and `composer ci` before creating the GitHub Release.
 - Packagist is not updated by the release workflow; refresh registry metadata manually when needed.
 
 ## Release-readiness checklist

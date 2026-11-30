@@ -153,17 +153,19 @@ Moving every new feature into one always-on base class.
 
 - Add new contracts and traits as separate behavior slices.
 
-## Delivery plan
+## Delivery status and next candidates
 
-### Phase 1: Richer nullable and default value rules
+### Delivered in 4.1.0: Request-query safety and grouping
 
-Goal: extend the new normalization layer into common ignored and nullable request semantics.
+Ignored, default, and nullable value rules are already implemented in
+`RequestQueryValueRuleApplier`; keep their examples current.
 
-- Add ignored, default, and nullable value rules.
-- Keep these rules opt-in per repository.
-- Document strict-mode behavior around malformed values.
+- The strict API generator preset starts with explicit empty allowlists.
+- Configured request clause-count and relation-depth limits bound query work.
+- One-level boolean groups use filter allowlists and the clause budget.
+- The full test suite runs on SQLite, MySQL, and PostgreSQL in CI.
 
-### Phase 2: Optional ecosystem extras
+### Next: Optional ecosystem extras
 
 Goal: add non-core convenience features only if real usage justifies them.
 
@@ -172,7 +174,10 @@ Goal: add non-core convenience features only if real usage justifies them.
 
 ## Suggested implementation order
 
-If only one feature is started next, start with ignored, default, and nullable value rules.
+Boolean grouping has regression coverage for repository criteria and strict
+allowlists, plus the multi-database CI matrix. Recursive groups remain a
+separate design decision because their nesting and cost limits need a clear
+public contract.
 
 That gives the best balance of:
 

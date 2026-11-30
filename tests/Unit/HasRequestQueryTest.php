@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use JOOservices\LaravelRepository\Exceptions\InvalidRequestQueryException;
+use JOOservices\LaravelRepository\Support\QueryOperator;
 use JOOservices\LaravelRepository\Tests\Stubs\AllowedUserRepositoryStub;
 use JOOservices\LaravelRepository\Tests\Stubs\PostStub;
 use JOOservices\LaravelRepository\Tests\Stubs\SearchUsersRequestFilterStub;
@@ -192,6 +193,157 @@ class HasRequestQueryTest extends TestCase
         ]);
         $results = $this->repo->fromRequest($request)->get();
         $this->assertCount(2, $results);
+    }
+
+    #[Test]
+    public function it_applies_where_not_in_with_strict_filter_allowlist(): void
+    {
+        $this->repo->create(['name' => 'A', 'email' => self::ACTIVE_EMAIL, 'status' => 'active']);
+        $this->repo->create(['name' => 'B', 'email' => self::SECOND_EMAIL, 'status' => 'pending']);
+        $repo = new AllowedUserRepositoryStub(new UserStub(), ['status'], [], [], true);
+
+        $results = $repo->fromRequest(Request::create('/', 'GET', [
+            'filter' => ['whereNotIn' => [['column' => 'status', 'values' => ['pending']]]],
+        ]))->get();
+
+        $this->assertCount(1, $results);
+        $this->assertSame('A', $results->first()->name);
+    }
+
+    #[Test]
+    public function it_applies_where_not_in_inside_relation_filter(): void
+    {
+        $author = $this->repo->create(['name' => 'A', 'email' => self::ACTIVE_EMAIL, 'status' => 'active']);
+        $other = $this->repo->create(['name' => 'B', 'email' => self::SECOND_EMAIL, 'status' => 'active']);
+        PostStub::create(['user_id' => $author->id, 'title' => 'Published', 'status' => 'published']);
+        PostStub::create(['user_id' => $other->id, 'title' => 'Draft', 'status' => 'draft']);
+        $repo = new AllowedUserRepositoryStub(new UserStub(), null, null, null, true, null, ['posts' => ['status']]);
+
+        $results = $repo->fromRequest(Request::create('/', 'GET', [
+            'filter' => ['whereHas' => [[
+                'relation' => 'posts',
+                'whereNotIn' => [['column' => 'status', 'values' => ['draft']]],
+            ]]],
+        ]))->get();
+
+        $this->assertCount(1, $results);
+        $this->assertSame('A', $results->first()->name);
+    }
+
+    #[Test]
+    public function it_rejects_queries_over_the_configured_clause_budget(): void
+    {
+        config()->set('laravel-repository.request_query.max_clauses', 1);
+
+        $this->expectException(InvalidRequestQueryException::class);
+        $this->expectExceptionMessage('limit of [1] clauses');
+
+        $this->repo->fromRequest(Request::create('/', 'GET', [
+            'filter' => ['where' => [
+                ['column' => 'status', 'value' => 'active'],
+                ['column' => 'name', 'value' => 'A'],
+            ]],
+        ]));
+    }
+
+    #[Test]
+    public function it_counts_nested_relation_filters_toward_the_clause_budget(): void
+    {
+        config()->set('laravel-repository.request_query.max_clauses', 1);
+
+        $this->expectException(InvalidRequestQueryException::class);
+        $this->expectExceptionMessage('limit of [1] clauses');
+
+        $this->repo->fromRequest(Request::create('/', 'GET', [
+            'filter' => ['whereHas' => [[
+                'relation' => 'posts',
+                'whereNotIn' => [['column' => 'status', 'values' => ['draft']]],
+            ]]],
+        ]));
+    }
+
+    #[Test]
+    public function it_rejects_relations_over_the_configured_depth(): void
+    {
+        config()->set('laravel-repository.request_query.max_relation_depth', 1);
+
+        $this->expectException(InvalidRequestQueryException::class);
+        $this->expectExceptionMessage('maximum depth of [1]');
+
+        $this->repo->fromRequest(Request::create('/', 'GET', [
+            'filter' => ['with' => ['posts.comments']],
+        ]));
+    }
+
+    #[Test]
+    public function it_applies_boolean_where_groups_with_strict_allowlists(): void
+    {
+        $this->repo->create(['name' => 'A', 'email' => 'group-a@x.com', 'status' => 'active']);
+        $this->repo->create(['name' => 'B', 'email' => 'group-b@x.com', 'status' => 'pending']);
+        $this->repo->create(['name' => 'C', 'email' => 'group-c@x.com', 'status' => 'inactive']);
+        $repo = new AllowedUserRepositoryStub(new UserStub(), ['status', 'name'], [], [], true);
+
+        $results = $repo->fromRequest(Request::create('/', 'GET', [
+            'filter' => [
+                'whereGroups' => [[
+                    'where' => [['column' => 'status', 'value' => 'active']],
+                    'orWhere' => [['column' => 'name', 'value' => 'B']],
+                ]],
+            ],
+        ]))->get();
+
+        $this->assertCount(2, $results);
+        $this->assertSame(['A', 'B'], $results->pluck('name')->all());
+    }
+
+    #[Test]
+    public function or_where_group_does_not_escape_existing_repository_filters(): void
+    {
+        $this->repo->create(['name' => 'A', 'email' => 'criteria-a@x.com', 'status' => 'active']);
+        $this->repo->create(['name' => 'B', 'email' => 'criteria-b@x.com', 'status' => 'pending']);
+
+        $results = $this->repo->filter(['status' => 'active'])->fromRequest(Request::create('/', 'GET', [
+            'filter' => ['whereGroups' => [[
+                'boolean' => 'or',
+                'where' => [['column' => 'name', 'value' => 'B']],
+            ]]],
+        ]))->get();
+
+        $this->assertCount(0, $results);
+    }
+
+    #[Test]
+    public function it_rejects_invalid_where_group_boolean_in_strict_mode(): void
+    {
+        $repo = new AllowedUserRepositoryStub(new UserStub(), ['status'], [], [], true);
+
+        $this->expectException(InvalidRequestQueryException::class);
+        $this->expectExceptionMessage('whereGroups entries require boolean');
+
+        $repo->fromRequest(Request::create('/', 'GET', [
+            'filter' => ['whereGroups' => [[
+                'boolean' => 'xor',
+                'where' => [['column' => 'status', 'value' => 'active']],
+            ]]],
+        ]));
+    }
+
+    #[Test]
+    public function it_counts_where_group_predicates_toward_the_budget(): void
+    {
+        config()->set('laravel-repository.request_query.max_clauses', 2);
+
+        $this->expectException(InvalidRequestQueryException::class);
+        $this->expectExceptionMessage('limit of [2] clauses');
+
+        $this->repo->fromRequest(Request::create('/', 'GET', [
+            'filter' => ['whereGroups' => [[
+                'where' => [
+                    ['column' => 'status', 'value' => 'active'],
+                    ['column' => 'name', 'value' => 'A'],
+                ],
+            ]]],
+        ]));
     }
 
     #[Test]
@@ -413,10 +565,10 @@ class HasRequestQueryTest extends TestCase
 
         $result = $repo->fromRequest($request)->get()->first();
 
-        $this->assertSame(12, $result->posts_votes_sum);
+        $this->assertSame(12, (int) $result->posts_votes_sum);
         $this->assertSame(6.0, (float) $result->posts_votes_avg);
-        $this->assertSame(4, $result->posts_votes_min);
-        $this->assertSame(8, $result->posts_votes_max);
+        $this->assertSame(4, (int) $result->posts_votes_min);
+        $this->assertSame(8, (int) $result->posts_votes_max);
     }
 
     #[Test]
@@ -451,7 +603,7 @@ class HasRequestQueryTest extends TestCase
         $repo = (new AllowedUserRepositoryStub(new UserStub()))
             ->withRequestFilters([
                 'search' => static function (Builder $query, mixed $value): void {
-                    $query->where('name', 'like', '%' . $value . '%');
+                    QueryOperator::apply($query, 'where', 'name', 'partial', $value);
                 },
             ])
             ->withValueRules([

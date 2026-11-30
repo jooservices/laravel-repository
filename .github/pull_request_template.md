@@ -31,6 +31,6 @@ Describe the main risk and how to roll the change back if needed.
 - [ ] I considered security impact.
 - [ ] The PR base branch matches the approved Git flow (`develop` for normal work, `master` for release or hotfix work).
 - [ ] I ran the required quality gates and they passed with zero warnings or notices.
-- [ ] `composer lint:all`
+- [ ] `composer lint`
 - [ ] `composer test`
 - [ ] `composer check`

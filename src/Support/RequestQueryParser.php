@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 
 /**
  * @phpstan-type WhereClause array{column: string, operator: string, value: mixed}
+ * @phpstan-type WhereGroup array{boolean: 'and'|'or', where: list<WhereClause>, orWhere: list<WhereClause>}
  * @phpstan-type WhereInClause array{column: string, values: list<mixed>}
  * @phpstan-type WhereBetweenClause array{column: string, range: list<mixed>}
  * @phpstan-type ScopeClause array{name: string, parameters: list<mixed>}
@@ -18,6 +19,7 @@ use Illuminate\Http\Request;
  *     where: list<WhereClause>,
  *     orWhere: list<WhereClause>,
  *     whereIn: list<WhereInClause>,
+ *     whereNotIn: list<WhereInClause>,
  *     whereBetween: list<WhereBetweenClause>,
  *     whereNull: list<string>,
  *     whereNotNull: list<string>
@@ -27,9 +29,11 @@ use Illuminate\Http\Request;
  *     where: list<WhereClause>,
  *     orWhere: list<WhereClause>,
  *     whereIn: list<WhereInClause>,
+ *     whereNotIn: list<WhereInClause>,
  *     whereBetween: list<WhereBetweenClause>,
  *     whereNull: list<string>,
  *     whereNotNull: list<string>,
+ *     whereGroups: list<WhereGroup>,
  *     fields: list<string>,
  *     filters: NamedFilters,
  *     scope: list<ScopeClause>,
@@ -62,9 +66,11 @@ final class RequestQueryParser
             'where' => self::parseWhere(self::arrayValue($data, 'where')),
             'orWhere' => self::parseWhere(self::arrayValue($data, 'orWhere')),
             'whereIn' => self::parseWhereIn(self::arrayValue($data, 'whereIn')),
+            'whereNotIn' => self::parseWhereIn(self::arrayValue($data, 'whereNotIn')),
             'whereBetween' => self::parseWhereBetween(self::arrayValue($data, 'whereBetween')),
             'whereNull' => self::parseWhereNull(self::arrayValue($data, 'whereNull')),
             'whereNotNull' => self::parseWhereNotNull(self::arrayValue($data, 'whereNotNull')),
+            'whereGroups' => RequestQueryGroupParser::parse(self::arrayValue($data, 'whereGroups')),
             'fields' => RequestQueryProjectionParser::parseFields(self::listValue($data, 'fields')),
             'filters' => RequestQueryProjectionParser::parseFilters(self::arrayValue($data, 'filters')),
             'scope' => RequestQueryScopeParser::parse(self::listValue($data, 'scope')),
@@ -140,9 +146,11 @@ final class RequestQueryParser
             'where' => [],
             'orWhere' => [],
             'whereIn' => [],
+            'whereNotIn' => [],
             'whereBetween' => [],
             'whereNull' => [],
             'whereNotNull' => [],
+            'whereGroups' => [],
             'fields' => [],
             'filters' => [],
             'scope' => [],

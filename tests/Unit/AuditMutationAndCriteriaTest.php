@@ -76,7 +76,7 @@ class AuditMutationAndCriteriaTest extends TestCase
         $projectedSql = strtolower($makeRepo()->fromRequest($request)->toSql());
         $this->assertStringContainsString('select', $projectedSql);
         $this->assertStringContainsString('name', $projectedSql);
-        $this->assertStringContainsString('soft_users"."id', $projectedSql);
+        $this->assertMatchesRegularExpression('/["`]soft_users["`]\.["`]id["`]/', $projectedSql);
         $this->assertStringContainsString('in (', $projectedSql);
         $this->assertStringContainsString('deleted_at', $projectedSql);
     }
