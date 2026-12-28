@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Update the development lockfile to clear 34 Composer security advisories in `egulias/email-validator`, `guzzlehttp/guzzle`, `league/commonmark`, `nesbot/carbon`, `symfony/error-handler`, `symfony/http-foundation`, `symfony/http-kernel`, `symfony/mailer`, `symfony/mime`, `symfony/routing`. Package constraints are unchanged.
+
 ## [4.1.0] - 2026-11-29
 
 ### Added
